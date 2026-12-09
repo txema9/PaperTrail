@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Herramientas y configuración local
+.pytest_cache/
+.coverage
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+
+# Datos locales de la demo
+*.sqlite
+*.sqlite3
+*.db
+data/

@@ -1,0 +1,66 @@
+# Especificación de PaperTrail
+
+## Objetivo
+
+PaperTrail procesa documentos locales y registra metadatos, clasificación, resultado e historial. La primera versión debe funcionar sin cuenta AWS, credenciales ni cargos. El diseño deja claro cómo se trasladaría el flujo a AWS.
+
+## Alcance de la primera versión
+
+- Aceptar PDF, TXT y Markdown desde una carpeta de entrada.
+- Calcular SHA-256 por bloques, validar extensión y límite de tamaño configurable.
+- Registrar nombre, extensión, tamaño, fecha UTC, hash, categoría, estado y mensaje de error cuando corresponda.
+- Clasificar con reglas transparentes basadas en extensión.
+- Detectar reenvíos del mismo contenido y conservar un historial consultable.
+- Exponer una demostración mediante CLI local, con documentos de ejemplo y un error reproducible.
+- Mantener la lógica de dominio separada de entrada y persistencia para probarla sin AWS.
+
+## Arquitectura inicial propuesta
+
+CLI local → servicio de procesamiento → validación/hash/clasificación → repositorio SQLite → consulta de historial.
+
+SQLite hace reproducible la demo en una instalación local y no requiere contenedor. Los límites de la primera versión son explícitos: no valida el contenido real de un PDF, no extrae texto/OCR y no ofrece autenticación o interfaz web.
+
+## Correspondencia con AWS (ampliación, sin despliegue)
+
+S3 (prefijo `incoming/`) → notificación S3 → Lambda → DynamoDB; CloudWatch recibe logs. La lógica de dominio se conserva y se añaden adaptadores para evento y persistencia AWS. SQS queda como evolución si se justifican reintentos, desacoplamiento o control de carga. Las notificaciones de S3 pueden entregarse más de una vez y fuera de orden; la clave idempotente debe basarse en bucket, clave y versión del objeto (o identificador equivalente), no solo en el hash, para distinguir cargas legítimas del mismo contenido.
+
+No se crean recursos cloud como parte de esta especificación. Un despliegue requeriría una autorización separada y explicar recursos, costes, límites y eliminación.
+
+## Tecnologías candidatas
+
+- Python 3.12 como versión local inicial disponible; verificar compatibilidad con el runtime Lambda antes de cerrar plantilla de despliegue. AWS publica runtimes Lambda Python 3.14 y 3.15 actualmente; escoger runtime compatible al implementar la plantilla.
+- Biblioteca estándar (`hashlib`, `pathlib`, `sqlite3`, `logging`) para el núcleo y demo local.
+- pytest para pruebas del dominio, con versión fijada en dependencias de desarrollo cuando se inicialice el entorno.
+- AWS SAM y Docker solo para invocación local de Lambda si se incorpora esa fase. No están instalados en el entorno inspeccionado y SAM local requiere Docker.
+- No se añade emulador de AWS en el primer hito. DynamoDB Local sigue disponible, pero la documentación de AWS recomienda actualmente evaluar ExtendDB para desarrollo local; se decidirá cuando exista un adaptador DynamoDB que probar.
+
+## Requisitos funcionales
+
+1. Rechazar extensiones no permitidas y archivos por encima del límite configurado.
+2. Procesar archivos sin cargar el contenido entero en memoria al calcular el hash.
+3. Registrar tanto éxitos como fallos recuperables de cada intento.
+4. No repetir el procesamiento de contenido ya registrado; informar que fue duplicado.
+5. Poder consultar por fecha los documentos procesados y fallidos.
+6. La demo debe ilustrar una carga válida, un duplicado y un error simulado.
+
+## Requisitos de calidad y seguridad
+
+- Ejecución local sin Docker, credenciales o conexión a AWS.
+- No confiar en la extensión como prueba del formato interno.
+- No guardar contenido del documento en la base de datos.
+- Configuración explícita del directorio y tamaño máximo, con valores seguros documentados.
+- SQL parametrizado y errores de usuario comprensibles.
+- Secretos y artefactos locales excluidos del repositorio.
+- Pruebas automáticas de hash, clasificación, validación, duplicados, historial y errores.
+
+## Estados iniciales
+
+`RECEIVED`, `PROCESSING`, `PROCESSED`, `DUPLICATE`, `REJECTED`, `FAILED`. En el prototipo local la actualización puede ser una sola transacción; se documentará que Lambda y DynamoDB necesitarán condiciones atómicas para la idempotencia concurrente.
+
+## Criterios de aceptación
+
+- Una persona puede instalar dependencias y ejecutar la demo siguiendo el README, sin AWS.
+- La demo muestra metadatos, categoría, duplicado, historial y un fallo manejado.
+- Las pruebas principales corren sin servicios externos.
+- La configuración y limitaciones están documentadas.
+- No se han creado recursos AWS ni se han usado credenciales.
