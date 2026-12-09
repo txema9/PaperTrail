@@ -4,7 +4,7 @@ Sistema didáctico para procesar documentos, registrar metadatos y consultar su 
 
 ## Estado del proyecto
 
-El núcleo documental ya valida PDF, TXT y Markdown, limita el tamaño de entrada, calcula SHA-256 por bloques y devuelve metadatos y una categoría basada en la extensión. Persistencia, deduplicación, historial y CLI siguen pendientes.
+El núcleo documental valida PDF, TXT y Markdown, limita el tamaño de entrada y calcula SHA-256 por bloques. SQLite registra intentos, clasifica duplicados por contenido y conserva rechazos para consultar el historial. La CLI y la demo guiada siguen pendientes.
 
 ## Ejecutar las pruebas
 
@@ -16,7 +16,18 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-La aplicación todavía no tiene una demo de usuario ejecutable; estas pruebas validan el núcleo implementado hasta ahora.
+Todavía no hay una CLI de usuario. Para probar el flujo desde Python:
+
+```python
+from papertrail import SQLiteDocumentRepository, process_document
+
+repository = SQLiteDocumentRepository("data/papertrail.sqlite3")
+result = process_document("ejemplos/nota.txt", repository)
+print(result.status, result.name, result.sha256)
+print(repository.list_history())
+```
+
+La base de datos guarda metadatos y mensajes de estado, nunca el contenido del documento. Los archivos SQLite locales están excluidos por `.gitignore`.
 
 ## Arquitectura prevista
 

@@ -13,6 +13,14 @@ class DocumentCategory(StrEnum):
     MARKDOWN = "markdown"
 
 
+class DocumentStatus(StrEnum):
+    """Resultado de un intento local de procesamiento."""
+
+    PROCESSED = "PROCESSED"
+    DUPLICATE = "DUPLICATE"
+    REJECTED = "REJECTED"
+
+
 @dataclass(frozen=True, slots=True)
 class DocumentMetadata:
     """Metadatos calculados para un archivo aceptado."""
@@ -23,3 +31,19 @@ class DocumentMetadata:
     modified_at_utc: datetime
     sha256: str
     category: DocumentCategory
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentRecord:
+    """Una fila del historial; los metadatos pueden faltar si se rechazó pronto."""
+
+    id: int
+    name: str
+    extension: str
+    size_bytes: int | None
+    modified_at_utc: datetime | None
+    sha256: str | None
+    category: DocumentCategory | None
+    status: DocumentStatus
+    message: str | None
+    created_at_utc: datetime

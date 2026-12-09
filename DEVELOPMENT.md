@@ -12,8 +12,8 @@
 
 1. **Diseño base:** especificación, decisiones y plan creados. La ruta local se mantiene como primera entrega.
 2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. Suite actual: 11 pruebas.
-3. **Persistencia e historial local:** siguiente bloque. SQLite debe registrar intentos, estados, duplicados por contenido y errores recuperables.
-4. **CLI y demo:** procesar carpeta de entrada; mostrar metadatos, clasificación, duplicado, historial y error simulado; documentar la ejecución reproducible.
+3. **Persistencia e historial local:** completado. SQLite registra intentos; el servicio local deduplica por SHA-256 y guarda rechazos; el historial admite filtro temporal y límite.
+4. **CLI y demo:** siguiente bloque. Procesar carpeta de entrada; mostrar metadatos, clasificación, duplicado, historial y error simulado; documentar la ejecución reproducible.
 5. **Adaptador AWS local (sin despliegue):** decidir su alcance una vez terminada la demo local. Moto puede probar los adaptadores Python de S3/DynamoDB; SAM CLI puede ejecutar Lambda local con Docker. LocalStack Hobby es candidato para integrar S3/Lambda/DynamoDB en local; su plan gratuito requiere cuenta/token y limita el uso a fines personales, educativos o no comerciales. DynamoDB Local no exige cuenta AWS, pero no reproduce varias características del servicio gestionado.
 6. **Documentación final:** manual técnico y guía de estudio para entrevistas, tras verificar la demo y sus límites reales.
 

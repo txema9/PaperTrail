@@ -67,6 +67,6 @@ No se crean recursos cloud como parte de esta especificación. Un despliegue req
 
 ## Estado de implementación
 
-El núcleo actual está en `papertrail/`: valida existencia, tipo y tamaño del archivo, obtiene fecha de modificación UTC, clasifica por extensión y calcula SHA-256 leyendo bloques de 64 KiB. Las categorías disponibles son PDF, texto plano y Markdown. El límite por defecto es 10 MiB.
+El núcleo actual está en `papertrail/`: valida existencia, tipo y tamaño del archivo, obtiene fecha de modificación UTC, clasifica por extensión y calcula SHA-256 leyendo bloques de 64 KiB. SQLite registra cada intento; `process_document` marca como `DUPLICATE` el contenido cuyo hash ya tuvo un intento `PROCESSED`, y conserva rechazos con su mensaje. La consulta del historial acepta límites y fechas UTC.
 
-Este bloque no persiste registros, no deduplica ni procesa eventos; tampoco inspecciona el contenido real para verificar el formato. La ruta SQLite → CLI → historial aún debe implementarse y probarse antes de considerar aceptada la demo local.
+La base guarda los metadatos, hash y resultado, nunca el contenido. El flujo local registra sus estados finales (`PROCESSED`, `DUPLICATE`, `REJECTED`) en una sola operación; todavía no modela eventos AWS ni estados transitorios (`RECEIVED`, `PROCESSING`). Tampoco inspecciona el contenido real para verificar el formato. La CLI y una demo reproducible aún deben implementarse antes de considerar aceptada la demo local.

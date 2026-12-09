@@ -51,3 +51,10 @@
 - Decisión: fijar `pytest==9.2.0` en `requirements-dev.txt`; pytest no es dependencia de ejecución.
 - Motivo: la versión consultada declara Python >=3.10, incluye Python 3.12 entre sus clasificadores y usa licencia MIT. El paquete se instaló en `.venv`, excluido por `.gitignore`.
 - Referencias: [pytest 9.2.0 en PyPI](https://pypi.org/project/pytest/9.2.0/) y [guía de instalación en entorno virtual](https://docs.pytest.org/en/stable/getting-started.html).
+
+### D-008 — Historial local en SQLite
+
+- Estado: aplicada.
+- Decisión: registrar cada intento en una tabla SQLite con metadatos, resultado, mensaje y fecha UTC. Deduplicar solo contra un intento `PROCESSED` previo con el mismo SHA-256; guardar una fila `DUPLICATE` para que el reenvío también aparezca en el historial.
+- Motivo: conserva trazabilidad sin guardar el documento ni requerir servicios externos. La consulta por rango temporal cubre la demo y prepara el concepto de historial para un adaptador posterior.
+- Límite: la verificación de hash y la inserción no son una operación atómica entre procesos; este prototipo local es de un usuario. Para eventos Lambda concurrentes se necesitará una escritura condicional en el almacén remoto y una clave de idempotencia de evento, además de la huella de contenido.
