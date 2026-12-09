@@ -6,14 +6,14 @@
 - pytest 9.2.0 instalado en `.venv` desde `requirements-dev.txt`; `pip check` no detectó dependencias rotas.
 - Docker, AWS SAM CLI y Java no están disponibles en PATH.
 - La primera parte del dominio usa únicamente la biblioteca estándar de Python. El entorno de pruebas queda fuera del repositorio mediante `.gitignore`.
-- La carpeta ya contiene un repositorio Git en la rama `master`. Las instrucciones de PaperTrail reservan todas las operaciones que modifican Git a la persona propietaria; este flujo de trabajo no ejecuta `add`, `commit` ni `push`.
+- La carpeta ya contiene un repositorio Git en la rama `master`, conectado a `origin`.
 
 ## Hitos
 
 1. **Diseño base:** especificación, decisiones y plan creados. La ruta local se mantiene como primera entrega.
-2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. Suite actual: 11 pruebas.
+2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. La suite actual tiene 19 pruebas para el dominio, persistencia e interfaz de terminal.
 3. **Persistencia e historial local:** completado. SQLite registra intentos; el servicio local deduplica por SHA-256 y guarda rechazos; el historial admite filtro temporal y límite.
-4. **CLI y demo:** siguiente bloque. Procesar carpeta de entrada; mostrar metadatos, clasificación, duplicado, historial y error simulado; documentar la ejecución reproducible.
+4. **CLI y demo:** completado. `python -m papertrail process` recorre una carpeta no recursiva y muestra metadatos, hash, duplicados y rechazos; `history` permite consultar por fechas UTC. Los ejemplos reproducen las salidas principales sin AWS.
 5. **Adaptador AWS local (sin despliegue):** decidir su alcance una vez terminada la demo local. Moto puede probar los adaptadores Python de S3/DynamoDB; SAM CLI puede ejecutar Lambda local con Docker. LocalStack Hobby es candidato para integrar S3/Lambda/DynamoDB en local; su plan gratuito requiere cuenta/token y limita el uso a fines personales, educativos o no comerciales. DynamoDB Local no exige cuenta AWS, pero no reproduce varias características del servicio gestionado.
 6. **Documentación final:** manual técnico y guía de estudio para entrevistas, tras verificar la demo y sus límites reales.
 
@@ -27,7 +27,7 @@
 | AWS SAM CLI | Construye/ejecuta una Lambda localmente y acepta eventos de prueba | Ninguno mientras se use `sam local`; no desplegar | Necesita Docker e imágenes de runtime; no simula por sí solo todos los servicios AWS |
 | LocalStack Hobby | Integra servicios locales, incluidos S3, Lambda y DynamoDB según su tabla actual | Ninguno para su plan Hobby | Docker, registro y token; uso limitado a una persona y a fines personales/educativos/no comerciales |
 
-**Ruta recomendada:** terminar primero SQLite y CLI; luego probar llamadas Boto3 con Moto; por último decidir si el valor de una demo multi-servicio con LocalStack justifica Docker y el registro. SAM local puede añadirse para mostrar el runtime Lambda. No se instalará nada de esta fase ni se pedirán credenciales AWS ahora.
+**Ruta recomendada:** SQLite y CLI locales están listas. El siguiente hito es evaluar un adaptador AWS local y pruebas con Moto; después se decidirá si el valor de una demo multi-servicio con LocalStack justifica Docker y el registro. SAM local puede añadirse para mostrar el runtime Lambda. No se instalará nada de esa fase ni se pedirán credenciales AWS antes de comprobar compatibilidad y necesidad.
 
 ## Comandos de desarrollo
 

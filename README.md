@@ -4,7 +4,7 @@ Sistema didáctico para procesar documentos, registrar metadatos y consultar su 
 
 ## Estado del proyecto
 
-El núcleo documental valida PDF, TXT y Markdown, limita el tamaño de entrada y calcula SHA-256 por bloques. SQLite registra intentos, clasifica duplicados por contenido y conserva rechazos para consultar el historial. La CLI y la demo guiada siguen pendientes.
+El núcleo documental valida PDF, TXT y Markdown, limita el tamaño de entrada y calcula SHA-256 por bloques. SQLite registra intentos, clasifica duplicados por contenido y conserva rechazos. La CLI permite procesar una carpeta y consultar el historial.
 
 ## Ejecutar las pruebas
 
@@ -16,22 +16,28 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Todavía no hay una CLI de usuario. Para probar el flujo desde Python:
+## Ejecutar la demo local
 
-```python
-from papertrail import SQLiteDocumentRepository, process_document
+Desde la raíz del proyecto, en Windows PowerShell:
 
-repository = SQLiteDocumentRepository("data/papertrail.sqlite3")
-result = process_document("ejemplos/nota.txt", repository)
-print(result.status, result.name, result.sha256)
-print(repository.list_history())
+```powershell
+.\.venv\Scripts\python.exe -m papertrail process examples/incoming
+.\.venv\Scripts\python.exe -m papertrail history --limit 20
+```
+
+La primera orden procesa los ejemplos de forma no recursiva. Verás documentos aceptados, dos archivos con el mismo contenido (uno se marca duplicado) y un archivo rechazado por extensión. La segunda consulta los intentos guardados en `data/papertrail.sqlite3`. Si vuelves a procesar la carpeta, los documentos ya aceptados aparecerán como duplicados.
+
+Opciones disponibles: `--database ruta.sqlite3` elige otra base; `--max-size-bytes` cambia el límite por ejecución. En `history`, `--since AAAA-MM-DD` y `--until AAAA-MM-DD` filtran por fechas UTC y `--limit` controla el máximo de filas. Por ejemplo:
+
+```powershell
+.\.venv\Scripts\python.exe -m papertrail history --since 2026-12-01 --until 2026-12-31
 ```
 
 La base de datos guarda metadatos y mensajes de estado, nunca el contenido del documento. Los archivos SQLite locales están excluidos por `.gitignore`.
 
 ## Arquitectura prevista
 
-La primera demo procesará documentos desde una carpeta local y guardará metadatos en SQLite. El dominio se mantendrá independiente de los adaptadores. Más adelante se evaluará una ruta local AWS con pruebas Moto para adaptadores, AWS SAM CLI para invocar Lambda y, si merece la pena, LocalStack Hobby para una demostración integrada. No se crean recursos de AWS en este proyecto sin autorización específica.
+La CLI procesa una carpeta local y guarda metadatos en SQLite. El dominio se mantiene independiente de los adaptadores. Más adelante se evaluará una ruta local AWS con pruebas Moto para adaptadores, AWS SAM CLI para invocar Lambda y, si merece la pena, LocalStack Hobby para una demostración integrada. No se crean recursos de AWS como parte de esta demo.
 
 ## Documentación
 
