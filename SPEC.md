@@ -64,3 +64,9 @@ No se crean recursos cloud como parte de esta especificación. Un despliegue req
 - Las pruebas principales corren sin servicios externos.
 - La configuración y limitaciones están documentadas.
 - No se han creado recursos AWS ni se han usado credenciales.
+
+## Estado de implementación
+
+El núcleo actual está en `papertrail/`: valida existencia, tipo y tamaño del archivo, obtiene fecha de modificación UTC, clasifica por extensión y calcula SHA-256 leyendo bloques de 64 KiB. Las categorías disponibles son PDF, texto plano y Markdown. El límite por defecto es 10 MiB.
+
+Este bloque no persiste registros, no deduplica ni procesa eventos; tampoco inspecciona el contenido real para verificar el formato. La ruta SQLite → CLI → historial aún debe implementarse y probarse antes de considerar aceptada la demo local.

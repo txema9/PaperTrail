@@ -35,3 +35,19 @@
 - Estado: regla del brief.
 - Decisión: la persona propietaria ejecuta las operaciones que modifican el repositorio (`git add`, `git commit`, `git push` y cambios de historial). No se cambiará la identidad Git ni se crearán commits en su nombre.
 - Consecuencia: al cerrar cada unidad entregaré estado, archivos y comandos recomendados para que el propietario decida cuándo registrar el cambio.
+
+### D-006 — Herramientas de prueba y emulación sin cargos de AWS
+
+- Estado: evaluadas; la integración AWS no está implementada.
+- Decisión de trabajo: conservar primero la demo local con SQLite. Cuando exista un adaptador AWS, usar Moto para probar llamadas de S3/DynamoDB desde Python y AWS SAM CLI para invocar la función Lambda localmente. Evaluar LocalStack Hobby para un recorrido integrado si aporta valor; DynamoDB Local es una alternativa si no se quiere depender de LocalStack.
+- Motivo: las pruebas no requieren una cuenta AWS ni recursos facturables. SAM ejecuta Lambda dentro de Docker pero no reemplaza todos los servicios. Moto simula APIs para pruebas y no equivale al servicio real. LocalStack incluye S3, Lambda y DynamoDB en Hobby, pero requiere registro y token, y su licencia gratuita se limita a uso personal, educativo y no comercial.
+- Compatibilidad/licencias comprobadas el 9 de diciembre de 2026: AWS SAM CLI usa Apache-2.0; Moto publicado en PyPI declara Apache-2.0 y Python >=3.10; Docker Desktop es gratuito para educación y uso personal; LocalStack Hobby es gratuito para uso educativo/no comercial y requiere cuenta. DynamoDB Local se ejecuta localmente sin cuenta AWS, con diferencias documentadas frente al servicio gestionado.
+- Límites: no se asume paridad completa con AWS. No instalar Docker/SAM ni crear una cuenta LocalStack hasta que el hito de integración lo necesite. No desplegar recursos AWS como parte de esta decisión.
+- Referencias actuales: [Moto en PyPI](https://pypi.org/project/moto/), [licencias de LocalStack](https://docs.localstack.cloud/aws/licensing/), [condiciones de LocalStack Hobby](https://www.localstack.cloud/legal/terms-of-service), [SAM local invoke](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-invoke.html), [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html), [límites de DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.UsageNotes.html) y [licencia de Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
+
+### D-007 — Versión de pytest para desarrollo
+
+- Estado: aplicada en el entorno local.
+- Decisión: fijar `pytest==9.2.0` en `requirements-dev.txt`; pytest no es dependencia de ejecución.
+- Motivo: la versión consultada declara Python >=3.10, incluye Python 3.12 entre sus clasificadores y usa licencia MIT. El paquete se instaló en `.venv`, excluido por `.gitignore`.
+- Referencias: [pytest 9.2.0 en PyPI](https://pypi.org/project/pytest/9.2.0/) y [guía de instalación en entorno virtual](https://docs.pytest.org/en/stable/getting-started.html).

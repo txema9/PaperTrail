@@ -1,39 +1,53 @@
 # Desarrollo
 
-## Entorno inspeccionado
+## Entorno comprobado
 
-- Python local: 3.12.10.
-- Docker, AWS SAM CLI y pytest no están disponibles en PATH en el momento de la inspección.
-- El directorio inicial contiene únicamente `03_PaperTrail_Python_AWS.md`; no hay repositorio Git inicializado.
+- Python 3.12.10.
+- pytest 9.2.0 instalado en `.venv` desde `requirements-dev.txt`; `pip check` no detectó dependencias rotas.
+- Docker, AWS SAM CLI y Java no están disponibles en PATH.
+- La primera parte del dominio usa únicamente la biblioteca estándar de Python. El entorno de pruebas queda fuera del repositorio mediante `.gitignore`.
+- La carpeta ya contiene un repositorio Git en la rama `master`. Las instrucciones de PaperTrail reservan todas las operaciones que modifican Git a la persona propietaria; este flujo de trabajo no ejecuta `add`, `commit` ni `push`.
 
-## Hitos propuestos
+## Hitos
 
-1. **Diseño base:** validar este documento, definir estados, modelo de datos, límites y arquitectura local/AWS. Crear documentación inicial.
-2. **Núcleo de dominio:** modelos, validación, SHA-256, clasificación, estados e idempotencia con pruebas unitarias.
-3. **Persistencia e historial local:** SQLite, esquema versionado sencillo, consulta de registros y tratamiento de errores.
-4. **CLI y demo:** procesar carpeta de entrada; preparar ejemplos para éxito, duplicado y error; completar README y `.gitignore`.
-5. **Adaptador AWS como ampliación:** template SAM mínimo, Lambda y DynamoDB/S3; decidir pruebas locales y compatibilidad de runtime. Sin desplegar.
-6. **Documentación final:** manual técnico y guía de estudio para entrevistas, tras validar el comportamiento real.
+1. **Diseño base:** especificación, decisiones y plan creados. La ruta local se mantiene como primera entrega.
+2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. Suite actual: 11 pruebas.
+3. **Persistencia e historial local:** siguiente bloque. SQLite debe registrar intentos, estados, duplicados por contenido y errores recuperables.
+4. **CLI y demo:** procesar carpeta de entrada; mostrar metadatos, clasificación, duplicado, historial y error simulado; documentar la ejecución reproducible.
+5. **Adaptador AWS local (sin despliegue):** decidir su alcance una vez terminada la demo local. Moto puede probar los adaptadores Python de S3/DynamoDB; SAM CLI puede ejecutar Lambda local con Docker. LocalStack Hobby es candidato para integrar S3/Lambda/DynamoDB en local; su plan gratuito requiere cuenta/token y limita el uso a fines personales, educativos o no comerciales. DynamoDB Local no exige cuenta AWS, pero no reproduce varias características del servicio gestionado.
+6. **Documentación final:** manual técnico y guía de estudio para entrevistas, tras verificar la demo y sus límites reales.
 
-Cada hito se revisa antes de iniciar el siguiente. Los comandos de Git se entregan al propietario, según la regla del brief.
+## Evaluación de simulación AWS
 
-## Comandos previstos
+| Opción | Qué aporta | Coste de AWS | Requisitos y límites |
+| --- | --- | --- | --- |
+| Dobles propios | Pruebas unitarias del dominio y errores controlados | Ninguno | No prueban el comportamiento de SDK ni de AWS |
+| Moto | Simula APIs como S3 y DynamoDB para código Python/Boto3 | Ninguno | Cobertura y comportamiento no son idénticos a AWS; versión consultada declara Apache-2.0 y Python >=3.10 |
+| DynamoDB Local | Ejecuta el motor local y permite conectar un SDK al endpoint local | Ninguno; sin cuenta AWS | Está orientado a desarrollo/pruebas y tiene diferencias de consistencia, capacidad, regiones y otras funciones |
+| AWS SAM CLI | Construye/ejecuta una Lambda localmente y acepta eventos de prueba | Ninguno mientras se use `sam local`; no desplegar | Necesita Docker e imágenes de runtime; no simula por sí solo todos los servicios AWS |
+| LocalStack Hobby | Integra servicios locales, incluidos S3, Lambda y DynamoDB según su tabla actual | Ninguno para su plan Hobby | Docker, registro y token; uso limitado a una persona y a fines personales/educativos/no comerciales |
 
-En Windows PowerShell, una vez acordado el hito de implementación:
+**Ruta recomendada:** terminar primero SQLite y CLI; luego probar llamadas Boto3 con Moto; por último decidir si el valor de una demo multi-servicio con LocalStack justifica Docker y el registro. SAM local puede añadirse para mostrar el runtime Lambda. No se instalará nada de esta fase ni se pedirán credenciales AWS ahora.
+
+## Comandos de desarrollo
+
+En Windows PowerShell:
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-python -m pytest
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
 ```
 
-La primera versión no requiere Docker ni AWS. Si se incorpora `sam local invoke`, instalar AWS SAM CLI y Docker será un requisito de esa fase; SAM ejecuta la función dentro de un contenedor local.
+Los comandos locales no acceden a AWS. La carpeta `.venv` y los ficheros de base de datos están ignorados por Git. En el futuro, SAM local necesitará Docker; el plan Hobby de LocalStack también necesita registro/token. Desplegar con `sam deploy` o crear recursos en una cuenta AWS queda fuera de estos comandos y requiere autorización específica previa.
 
 ## Fuentes técnicas consultadas
 
-- [Runtimes Python de AWS Lambda](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html)
-- [Invocar funciones localmente con AWS SAM](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-using-invoke.html)
-- [Instalar Docker para AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-docker.html)
-- [Amazon S3 Event Notifications](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html)
-- [DynamoDB Local y alternativas locales](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html)
+- [Pytest 9.2.0 en PyPI](https://pypi.org/project/pytest/9.2.0/)
+- [Licencia y versiones de Moto en PyPI](https://pypi.org/project/moto/)
+- [AWS SAM CLI `sam local invoke`](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-invoke.html)
+- [Instalación y licencia de Docker Desktop para Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
+- [Precios y licencias de LocalStack](https://docs.localstack.cloud/aws/licensing/)
+- [Términos de LocalStack Hobby](https://www.localstack.cloud/legal/terms-of-service)
+- [Descarga y ejecución de DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html)
+- [Diferencias de DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.UsageNotes.html)
