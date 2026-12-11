@@ -66,3 +66,12 @@
 - Motivo: demuestra integración con el SDK sin cuenta, credenciales, contenedores ni cargos de AWS, y mantiene sin cambios la instalación de la demo local.
 - Diseño: S3 valida `ContentLength` antes de descargar a un temporal y reemplaza el destino al terminar. DynamoDB usa `event_id` como clave primaria condicional, un índice para buscar por SHA-256 y otro ordenado por fecha para el historial. Repetir un `event_id` devuelve el registro existente. Las consultas de contenido mediante GSI son eventualmente consistentes; Moto tampoco sustituye pruebas en el servicio gestionado.
 - Compatibilidad y licencia comprobadas el 11 de diciembre de 2026: [Boto3 1.44.23](https://pypi.org/project/boto3/1.44.23/) y [Moto 5.2.7](https://pypi.org/project/moto/), Apache-2.0 y Python >=3.10; la [guía de Moto](https://docs.getmoto.org/en/latest/docs/getting_started.html) recomienda instalar solo las extensiones necesarias.
+
+### D-010 — Lambda S3 y verificación SAM local
+
+- Estado: aplicada.
+- Decisión: conectar eventos `ObjectCreated` del prefijo `incoming/` con una Lambda Python 3.12 y DynamoDB; exigir una identidad estable del evento, guardar el historial mediante el repositorio común y mantener la deduplicación por contenido. Verificar el contrato S3/DynamoDB con Moto y el arranque real del runtime con `sam local invoke` usando un evento fuera del prefijo.
+- Motivo: las notificaciones S3 pueden repetirse, y la prueba local debe validar el runtime sin credenciales ni llamadas a servicios remotos. El evento de humo comprueba que la función ignora entradas que no pertenecen al flujo.
+- Límites: la plantilla SAM describe recursos cloud pero no se despliega. SAM local y Moto no prueban permisos IAM ni equivalencia completa con AWS. No ejecutar el evento de entrada con SAM hasta configurar endpoints locales para ambos adaptadores.
+- Herramientas: AWS SAM CLI 1.175.0, instalado en el entorno aislado `.sam-cli/` excluido de Git; runtime local Python 3.12 ejecutado con Docker.
+- Referencias: [SAM local invoke](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-invoke.html), [runtime Python de Lambda](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html).

@@ -14,7 +14,7 @@
 2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. La suite base tiene 19 pruebas; al instalar `requirements-aws-dev.txt`, se ejecutan además 3 pruebas con Moto.
 3. **Persistencia e historial local:** completado. SQLite registra intentos; el servicio local deduplica por SHA-256 y guarda rechazos; el historial admite filtro temporal y límite.
 4. **CLI y demo:** completado. `python -m papertrail process` recorre una carpeta no recursiva y muestra metadatos, hash, duplicados y rechazos; `history` permite consultar por fechas UTC. Los ejemplos reproducen las salidas principales sin AWS.
-5. **Adaptadores AWS y Moto:** completado el primer tramo. Boto3 descarga objetos S3 con comprobación previa del tamaño y escribe/consulta intentos en DynamoDB con claves de evento e índices de hash e historial. Moto simula esas operaciones en las pruebas; no se necesita Docker ni una cuenta AWS. El handler Lambda y su ejecución local con SAM quedan para el siguiente tramo.
+5. **Adaptadores AWS, Lambda y Moto:** handler implementado para notificaciones `ObjectCreated` de S3; procesa el objeto, conserva `event_id` basado en bucket/clave/versión (o secuenciador), evita reejecutar eventos ya guardados y delega hash/categoría en el dominio. La demo integra S3 → Lambda → DynamoDB con Moto. La plantilla SAM define recursos futuros; no se despliega. Queda por validar `sam local invoke` con el runtime Docker.
 6. **Documentación final:** manual técnico y guía de estudio para entrevistas, tras verificar la demo y sus límites reales.
 
 ## Evaluación de simulación AWS
@@ -27,7 +27,7 @@
 | AWS SAM CLI | Construye/ejecuta una Lambda localmente y acepta eventos de prueba | Ninguno mientras se use `sam local`; no desplegar | Necesita Docker e imágenes de runtime; no simula por sí solo todos los servicios AWS |
 | LocalStack Hobby | Integra servicios locales, incluidos S3, Lambda y DynamoDB según su tabla actual | Ninguno para su plan Hobby | Docker, registro y token; uso limitado a una persona y a fines personales/educativos/no comerciales |
 
-**Ruta recomendada:** SQLite, CLI y adaptadores probados con Moto están listas. El siguiente tramo puede enlazar el evento S3 con Lambda y ejecutar su handler local con SAM/Docker. LocalStack sigue opcional: solo se añadirá si aporta valor frente a Moto y SAM local. No se despliegan recursos ni se necesitan credenciales AWS para estas fases.
+**Ruta recomendada:** SQLite, CLI y el flujo Lambda probado con Moto están listos. `sam validate --lint` y `sam local invoke` con Docker también se han ejecutado correctamente usando un evento de humo fuera del prefijo de entrada. LocalStack sigue opcional: solo se añadirá si aporta valor frente a Moto y SAM local. No se despliegan recursos ni se necesitan credenciales AWS para estas fases.
 
 ## Comandos de desarrollo
 

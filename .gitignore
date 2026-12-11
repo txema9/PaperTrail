@@ -4,10 +4,13 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.sam-cli/
 
 # Herramientas y configuración local
 .pytest_cache/
+.aws-sam/
 .coverage
+.env.local.json
 .env
 .env.*
 !.env.example

@@ -7,6 +7,8 @@ from tempfile import NamedTemporaryFile
 import boto3
 from boto3.dynamodb.conditions import Attr, Key
 from botocore.exceptions import ClientError
+import os
+import time
 
 from .documents import DocumentValidationError
 from .models import DocumentCategory, DocumentRecord, DocumentStatus
@@ -15,8 +17,16 @@ from .models import DocumentCategory, DocumentRecord, DocumentStatus
 class S3DocumentStore:
     """Descarga objetos S3 a una ruta local tras validar su tamaño anunciado."""
 
-    def __init__(self, client=None, *, region_name: str | None = None):
-        self.client = client or boto3.client("s3", region_name=region_name)
+    def __init__(
+        self,
+        client=None,
+        *,
+        region_name: str | None = None,
+        endpoint_url: str | None = None,
+    ):
+        self.client = client or boto3.client(
+            "s3", region_name=region_name, endpoint_url=endpoint_url
+        )
 
     def download_to_path(
         self,
@@ -47,6 +57,9 @@ class S3DocumentStore:
             ) as temporary:
                 temporary_path = Path(temporary.name)
             self.client.download_file(bucket, key, str(temporary_path))
+            last_modified = response.get("LastModified")
+            if last_modified is not None:
+                os.utime(temporary_path, (time.time(), last_modified.timestamp()))
             temporary_path.replace(target)
         except Exception:
             if temporary_path is not None:
@@ -62,8 +75,17 @@ class DynamoDBDocumentRepository:
     CONTENT_HASH_INDEX = "ContentHashIndex"
     HISTORY_INDEX = "HistoryIndex"
 
-    def __init__(self, table_name: str, resource=None, *, region_name: str | None = None):
-        dynamodb = resource or boto3.resource("dynamodb", region_name=region_name)
+    def __init__(
+        self,
+        table_name: str,
+        resource=None,
+        *,
+        region_name: str | None = None,
+        endpoint_url: str | None = None,
+    ):
+        dynamodb = resource or boto3.resource(
+            "dynamodb", region_name=region_name, endpoint_url=endpoint_url
+        )
         self.table = dynamodb.Table(table_name)
 
     def get_by_event_id(self, event_id: str) -> DocumentRecord | None:
@@ -74,7 +96,7 @@ class DynamoDBDocumentRepository:
     def record_attempt(
         self,
         *,
-        event_id: str,
+        event_id: str | None = None,
         name: str,
         extension: str,
         status: DocumentStatus,

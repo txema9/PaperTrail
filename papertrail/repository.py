@@ -59,6 +59,7 @@ class SQLiteDocumentRepository:
         name: str,
         extension: str,
         status: DocumentStatus,
+        event_id: str | None = None,
         size_bytes: int | None = None,
         modified_at_utc: datetime | None = None,
         sha256: str | None = None,

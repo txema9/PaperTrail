@@ -1,0 +1,18 @@
+{
+  "Records": [
+    {
+      "eventSource": "aws:s3",
+      "eventName": "ObjectCreated:Put",
+      "s3": {
+        "bucket": {
+          "name": "sam-local-smoke-bucket"
+        },
+        "object": {
+          "key": "outside-prefix/ignored.txt",
+          "versionId": "smoke-version-1",
+          "sequencer": "00000000000000000001"
+        }
+      }
+    }
+  ]
+}

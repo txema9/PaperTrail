@@ -23,6 +23,14 @@ Las pruebas opcionales de los adaptadores AWS usan Moto. Para instalarlas:
 .\.venv\Scripts\python.exe -m pytest
 ```
 
+La demo S3 → Lambda → DynamoDB se puede recorrer con Moto dentro del mismo proceso:
+
+```powershell
+.\.venv\Scripts\python.exe -m papertrail.aws_demo
+```
+
+La plantilla `template.yaml` describe la futura conexión S3 → Lambda → DynamoDB. `sam local invoke` ejecuta la Lambda dentro de Docker; no despliega recursos. Para esta plantilla, el evento `events/sam-smoke.json` comprueba el arranque del runtime y que se ignoren prefijos ajenos. El flujo de S3 y DynamoDB está probado por separado con Moto; no se debe invocar un evento de entrada con SAM sin configurar primero endpoints locales para ambos servicios.
+
 ## Ejecutar la demo local
 
 Desde la raíz del proyecto, en Windows PowerShell:
@@ -44,7 +52,7 @@ La base de datos guarda metadatos y mensajes de estado, nunca el contenido del d
 
 ## Arquitectura prevista
 
-La CLI procesa una carpeta local y guarda metadatos en SQLite. Los adaptadores S3 y DynamoDB usan Boto3; Moto simula esas APIs en las pruebas, sin cuenta, credenciales ni recursos AWS. Moto no equivale a una emulación completa de AWS. No se crean ni despliegan recursos cloud.
+La CLI procesa una carpeta local y guarda metadatos en SQLite. La Lambda utiliza los adaptadores Boto3 de S3/DynamoDB; Moto puede simularlos sin cuenta, credenciales ni recursos AWS. Moto no equivale a una emulación completa de AWS. La plantilla SAM se incluye como descripción de arquitectura, pero no se despliegan recursos cloud.
 
 ## Documentación
 
