@@ -37,7 +37,7 @@ class DocumentMetadata:
 class DocumentRecord:
     """Una fila del historial; los metadatos pueden faltar si se rechazó pronto."""
 
-    id: int
+    id: int | str
     name: str
     extension: str
     size_bytes: int | None

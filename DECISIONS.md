@@ -38,8 +38,8 @@
 
 ### D-006 — Herramientas de prueba y emulación sin cargos de AWS
 
-- Estado: evaluadas; la integración AWS no está implementada.
-- Decisión de trabajo: conservar primero la demo local con SQLite. Cuando exista un adaptador AWS, usar Moto para probar llamadas de S3/DynamoDB desde Python y AWS SAM CLI para invocar la función Lambda localmente. Evaluar LocalStack Hobby para un recorrido integrado si aporta valor; DynamoDB Local es una alternativa si no se quiere depender de LocalStack.
+- Estado: aplicada para las pruebas Moto; SAM y LocalStack siguen opcionales.
+- Decisión de trabajo: conservar la demo local con SQLite y añadir adaptadores Boto3 de S3/DynamoDB probados con Moto. AWS SAM CLI podrá invocar la función Lambda localmente. Evaluar LocalStack Hobby para un recorrido integrado si aporta valor; DynamoDB Local queda como alternativa.
 - Motivo: las pruebas no requieren una cuenta AWS ni recursos facturables. SAM ejecuta Lambda dentro de Docker pero no reemplaza todos los servicios. Moto simula APIs para pruebas y no equivale al servicio real. LocalStack incluye S3, Lambda y DynamoDB en Hobby, pero requiere registro y token, y su licencia gratuita se limita a uso personal, educativo y no comercial.
 - Compatibilidad/licencias comprobadas el 9 de diciembre de 2026: AWS SAM CLI usa Apache-2.0; Moto publicado en PyPI declara Apache-2.0 y Python >=3.10; Docker Desktop es gratuito para educación y uso personal; LocalStack Hobby es gratuito para uso educativo/no comercial y requiere cuenta. DynamoDB Local se ejecuta localmente sin cuenta AWS, con diferencias documentadas frente al servicio gestionado.
 - Límites: no se asume paridad completa con AWS. No instalar Docker/SAM ni crear una cuenta LocalStack hasta que el hito de integración lo necesite. No desplegar recursos AWS como parte de esta decisión.
@@ -58,3 +58,11 @@
 - Decisión: registrar cada intento en una tabla SQLite con metadatos, resultado, mensaje y fecha UTC. Deduplicar solo contra un intento `PROCESSED` previo con el mismo SHA-256; guardar una fila `DUPLICATE` para que el reenvío también aparezca en el historial.
 - Motivo: conserva trazabilidad sin guardar el documento ni requerir servicios externos. La consulta por rango temporal cubre la demo y prepara el concepto de historial para un adaptador posterior.
 - Límite: la verificación de hash y la inserción no son una operación atómica entre procesos; este prototipo local es de un usuario. Para eventos Lambda concurrentes se necesitará una escritura condicional en el almacén remoto y una clave de idempotencia de evento, además de la huella de contenido.
+
+### D-009 — Adaptadores AWS probados con Moto
+
+- Estado: aplicada.
+- Decisión: probar las llamadas Boto3 de S3 y DynamoDB con Moto, fijando dependencias opcionales fuera del entorno base.
+- Motivo: demuestra integración con el SDK sin cuenta, credenciales, contenedores ni cargos de AWS, y mantiene sin cambios la instalación de la demo local.
+- Diseño: S3 valida `ContentLength` antes de descargar a un temporal y reemplaza el destino al terminar. DynamoDB usa `event_id` como clave primaria condicional, un índice para buscar por SHA-256 y otro ordenado por fecha para el historial. Repetir un `event_id` devuelve el registro existente. Las consultas de contenido mediante GSI son eventualmente consistentes; Moto tampoco sustituye pruebas en el servicio gestionado.
+- Compatibilidad y licencia comprobadas el 11 de diciembre de 2026: [Boto3 1.44.23](https://pypi.org/project/boto3/1.44.23/) y [Moto 5.2.7](https://pypi.org/project/moto/), Apache-2.0 y Python >=3.10; la [guía de Moto](https://docs.getmoto.org/en/latest/docs/getting_started.html) recomienda instalar solo las extensiones necesarias.

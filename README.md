@@ -16,6 +16,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
+Las pruebas opcionales de los adaptadores AWS usan Moto. Para instalarlas:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-aws-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
+
 ## Ejecutar la demo local
 
 Desde la raíz del proyecto, en Windows PowerShell:
@@ -37,7 +44,7 @@ La base de datos guarda metadatos y mensajes de estado, nunca el contenido del d
 
 ## Arquitectura prevista
 
-La CLI procesa una carpeta local y guarda metadatos en SQLite. El dominio se mantiene independiente de los adaptadores. Más adelante se evaluará una ruta local AWS con pruebas Moto para adaptadores, AWS SAM CLI para invocar Lambda y, si merece la pena, LocalStack Hobby para una demostración integrada. No se crean recursos de AWS como parte de esta demo.
+La CLI procesa una carpeta local y guarda metadatos en SQLite. Los adaptadores S3 y DynamoDB usan Boto3; Moto simula esas APIs en las pruebas, sin cuenta, credenciales ni recursos AWS. Moto no equivale a una emulación completa de AWS. No se crean ni despliegan recursos cloud.
 
 ## Documentación
 
