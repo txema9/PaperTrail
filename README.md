@@ -1,10 +1,18 @@
 # PaperTrail
 
-Sistema didáctico para procesar documentos, registrar metadatos y consultar su historial. La primera versión se desarrolla localmente; la integración con AWS será una ampliación que también se probará sin desplegar recursos reales.
+PaperTrail es una aplicación de terminal en Python que revisa los documentos de una carpeta, detecta duplicados por contenido y guarda un historial consultable de cada intento.
 
-## Estado del proyecto
+## Por qué lo construí
 
-El núcleo documental valida PDF, TXT y Markdown, limita el tamaño de entrada y calcula SHA-256 por bloques. SQLite registra intentos, clasifica duplicados por contenido y conserva rechazos. La CLI permite procesar una carpeta y consultar el historial.
+Después de [Contexto Cero](https://github.com/txema9/Contexto-Cero), donde trabajé en cómo consultar mis propios apuntes, me interesó lo que ocurre antes: cómo llega un documento, qué comprobaciones se hacen y cómo sé qué ha pasado si vuelvo a enviarlo o si algo falla. Quería probar S3 y Lambda en un proyecto propio, así que usé ese problema para explorar cómo se podría procesar un documento a partir de un evento de subida.
+
+## Qué hace hoy
+
+- Acepta PDF, TXT y Markdown según su extensión y un límite de tamaño configurable. Calcula la huella SHA-256 por bloques, sin cargar el archivo entero en memoria. No comprueba el formato interno ni extrae texto.
+- Marca como duplicado un archivo con el mismo contenido que otro ya procesado, aunque tenga un nombre distinto. El nuevo intento queda registrado y apunta al original.
+- Guarda en SQLite el resultado, los metadatos disponibles y la fecha UTC de cada intento, sin almacenar el contenido del archivo. Los rechazos incluyen un motivo, como una extensión no admitida, un tamaño excesivo o un archivo que no se pudo leer. La CLI permite consultar el historial por fechas.
+
+El proyecto sigue en desarrollo y la demo funciona en local. El código incluye adaptadores para S3 y DynamoDB, con pruebas que simulan sus APIs. La función Lambda y el flujo completo por eventos aún no están implementados.
 
 ## Ejecutar las pruebas
 
@@ -50,11 +58,17 @@ Opciones disponibles: `--database ruta.sqlite3` elige otra base; `--max-size-byt
 
 La base de datos guarda metadatos y mensajes de estado, nunca el contenido del documento. Los archivos SQLite locales están excluidos por `.gitignore`.
 
-## Arquitectura prevista
+## Arquitectura: flujo local y diseño en AWS
 
-La CLI procesa una carpeta local y guarda metadatos en SQLite. La Lambda utiliza los adaptadores Boto3 de S3/DynamoDB; Moto puede simularlos sin cuenta, credenciales ni recursos AWS. Moto no equivale a una emulación completa de AWS. La plantilla SAM se incluye como descripción de arquitectura, pero no se despliegan recursos cloud.
+**Flujo local:** la CLI lee una carpeta, pasa los archivos al núcleo de validación y deduplicación y registra el resultado en SQLite. El comando `history` consulta esa misma base de datos.
+
+**Diseño orientado a eventos:** una subida a **S3** sería la entrada, **Lambda** recibiría la notificación y ejecutaría el procesamiento, y **DynamoDB** guardaría el resultado para consultarlo después. El adaptador de S3 ya comprueba el tamaño antes de descargar un objeto. El de DynamoDB ya guarda y consulta intentos y evita una segunda escritura con el mismo identificador de evento. La detección de archivos con el mismo contenido se hace por SHA-256 en el flujo local.
+
+Los adaptadores usan Boto3 y sus pruebas emplean Moto, sin cuenta, credenciales reales ni recursos de AWS. Moto simula esas APIs, no un despliegue completo. El repositorio todavía no incluye la función Lambda ni un despliegue en AWS.
 
 ## Documentación
+
+Seguí un enfoque de desarrollo guiado por especificaciones (SDD): definí los requisitos y criterios de aceptación en la especificación, registré las decisiones técnicas y organicé el trabajo por hitos. La demo y las pruebas automáticas permiten comprobar los casos clave: procesamiento, duplicados, rechazos e historial.
 
 - [Brief original](03_PaperTrail_Python_AWS.md)
 - [Especificación](SPEC.md)
@@ -62,4 +76,4 @@ La CLI procesa una carpeta local y guarda metadatos en SQLite. La Lambda utiliza
 - [Plan de desarrollo y opciones de emulación](DEVELOPMENT.md)
 - [Instrucciones para agentes](AGENTS.md)
 
-Este proyecto se ha preparado con asistencia de herramientas de IA. La persona propietaria debe revisar, probar y adaptar el código y comprender sus partes principales antes de presentarlo como trabajo propio.
+El proyecto se ha desarrollado con asistencia de IA.
