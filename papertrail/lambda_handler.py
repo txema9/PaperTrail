@@ -61,6 +61,7 @@ def lambda_handler(
                     key,
                     local_path,
                     max_size_bytes=size_limit,
+                    version_id=version_id,
                 )
             except DocumentValidationError as error:
                 result = repository.record_attempt(

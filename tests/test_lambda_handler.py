@@ -1,3 +1,4 @@
+import hashlib
 from urllib.parse import quote_plus
 
 import pytest
@@ -121,6 +122,31 @@ def test_lambda_handler_records_oversized_s3_object_as_rejected(local_aws_servic
     record = repository.list_history()[0]
     assert record.sha256 is None
     assert "supera el límite" in record.message
+
+
+def test_lambda_handler_downloads_the_version_from_the_event(local_aws_services):
+    client, store, repository, bucket = local_aws_services
+    original = client.put_object(
+        Bucket=bucket,
+        Key="incoming/versionado.txt",
+        Body=b"contenido de la primera version",
+    )
+    client.put_object(
+        Bucket=bucket,
+        Key="incoming/versionado.txt",
+        Body=b"contenido de una version posterior",
+    )
+
+    result = lambda_handler(
+        {"Records": [_s3_event(bucket, "incoming/versionado.txt", original["VersionId"])]},
+        None,
+        s3_store=store,
+        repository=repository,
+    )
+
+    record = repository.list_history()[0]
+    assert result["results"][0]["status"] == DocumentStatus.PROCESSED.value
+    assert record.sha256 == hashlib.sha256(b"contenido de la primera version").hexdigest()
 
 
 def test_lambda_handler_rejects_event_without_stable_identity(local_aws_services):

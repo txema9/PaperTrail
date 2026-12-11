@@ -75,3 +75,10 @@
 - Límites: la plantilla SAM describe recursos cloud pero no se despliega. SAM local y Moto no prueban permisos IAM ni equivalencia completa con AWS. No ejecutar el evento de entrada con SAM hasta configurar endpoints locales para ambos adaptadores.
 - Herramientas: AWS SAM CLI 1.175.0, instalado en el entorno aislado `.sam-cli/` excluido de Git; runtime local Python 3.12 ejecutado con Docker.
 - Referencias: [SAM local invoke](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-invoke.html), [runtime Python de Lambda](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html).
+
+### D-011 — Descargar la versión exacta anunciada por S3
+
+- Estado: aplicada.
+- Decisión: pasar el `versionId` de la notificación tanto a `HeadObject` como a `DownloadFile` cuando no sea nulo. Así, la comprobación de tamaño, fecha de modificación y contenido se refieren a la misma versión que identifica el evento.
+- Motivo: consultar una clave sin su versión puede leer un objeto posterior si la clave se sobrescribe antes de que Lambda procese una notificación atrasada.
+- Límite: los eventos sin versión utilizable dependen del `sequencer` para identidad, pero S3 solo ofrece por clave la versión actual. La plantilla activa versionado en el bucket de ejemplo.

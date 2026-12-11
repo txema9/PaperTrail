@@ -35,10 +35,14 @@ class S3DocumentStore:
         destination: str | Path,
         *,
         max_size_bytes: int,
+        version_id: str | None = None,
     ) -> Path:
         if max_size_bytes <= 0:
             raise ValueError("El tamaño máximo debe ser mayor que cero.")
-        response = self.client.head_object(Bucket=bucket, Key=key)
+        head_options = {"Bucket": bucket, "Key": key}
+        if version_id and version_id != "null":
+            head_options["VersionId"] = version_id
+        response = self.client.head_object(**head_options)
         size_bytes = response["ContentLength"]
         if size_bytes > max_size_bytes:
             raise DocumentValidationError(
@@ -56,7 +60,17 @@ class S3DocumentStore:
                 delete=False,
             ) as temporary:
                 temporary_path = Path(temporary.name)
-            self.client.download_file(bucket, key, str(temporary_path))
+            download_options = (
+                {"VersionId": version_id}
+                if version_id and version_id != "null"
+                else None
+            )
+            self.client.download_file(
+                bucket,
+                key,
+                str(temporary_path),
+                ExtraArgs=download_options,
+            )
             last_modified = response.get("LastModified")
             if last_modified is not None:
                 os.utime(temporary_path, (time.time(), last_modified.timestamp()))
