@@ -9,6 +9,7 @@ venv/
 # Herramientas y configuración local
 .pytest_cache/
 .aws-sam/
+.sam-local-*.yaml
 .coverage
 .env.local.json
 .env

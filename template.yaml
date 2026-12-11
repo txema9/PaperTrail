@@ -53,6 +53,9 @@ Resources:
         Variables:
           PAPERTRAIL_TABLE_NAME: !Ref DocumentRecordsTable
           PAPERTRAIL_MAX_SIZE_BYTES: '10485760'
+          PAPERTRAIL_S3_ENDPOINT_URL: ''
+          PAPERTRAIL_DYNAMODB_ENDPOINT_URL: ''
+          PAPERTRAIL_REQUIRE_LOCAL_ENDPOINTS: 'false'
       Policies:
         - S3ReadPolicy:
             BucketName: !Ref IncomingDocumentsBucket

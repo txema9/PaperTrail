@@ -82,3 +82,13 @@
 - Decisión: pasar el `versionId` de la notificación tanto a `HeadObject` como a `DownloadFile` cuando no sea nulo. Así, la comprobación de tamaño, fecha de modificación y contenido se refieren a la misma versión que identifica el evento.
 - Motivo: consultar una clave sin su versión puede leer un objeto posterior si la clave se sobrescribe antes de que Lambda procese una notificación atrasada.
 - Límite: los eventos sin versión utilizable dependen del `sequencer` para identidad, pero S3 solo ofrece por clave la versión actual. La plantilla activa versionado en el bucket de ejemplo.
+
+### D-012 — Integración local de SAM con Moto Server
+
+- Estado: aplicada.
+- Decisión: para probar el handler dentro del contenedor Lambda, ejecutar Moto Server como proceso local separado y pasar a SAM endpoints explícitos para S3 y DynamoDB. `papertrail.sam_demo` prepara datos ficticios, invoca la función, consulta el historial y detiene el servidor.
+- Motivo: las pruebas Moto dentro del mismo proceso no comparten memoria con una Lambda que SAM ejecuta en Docker. Moto Server expone las APIs simuladas por HTTP para compartir el mismo estado entre ambos procesos.
+- Seguridad: `PAPERTRAIL_REQUIRE_LOCAL_ENDPOINTS=true` en la invocación local obliga a configurar los dos endpoints; ante una configuración incompleta, la Lambda falla antes de crear adaptadores Boto3. La plantilla deja la opción desactivada para una futura ejecución cloud configurada normalmente. No se incluye una cuenta ni credenciales AWS.
+- Dependencia: `moto[server,s3,dynamodb]==5.2.7` instala el servidor y los servicios que se usan, aislado en `.venv`.
+- Límites: el simulador no reproduce totalmente AWS. El servidor escucha temporalmente en las interfaces del host para que Docker Desktop pueda alcanzarlo y se cierra al terminar la demo. No desplegar la plantilla como parte de esta fase.
+- Referencias: [Moto Server Mode](https://docs.getmoto.org/en/stable/docs/server_mode.html), [variables de entorno para `sam local invoke`](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-using-invoke.html).

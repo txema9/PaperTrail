@@ -118,6 +118,13 @@ def _result(record, *, replayed: bool) -> dict:
 
 
 def _create_adapters(s3_store, repository):
+    s3_endpoint = os.environ.get("PAPERTRAIL_S3_ENDPOINT_URL") or None
+    dynamodb_endpoint = os.environ.get("PAPERTRAIL_DYNAMODB_ENDPOINT_URL") or None
+    if os.environ.get("PAPERTRAIL_REQUIRE_LOCAL_ENDPOINTS", "false").lower() == "true":
+        if not s3_endpoint or not dynamodb_endpoint:
+            raise ValueError(
+                "El modo local requiere endpoints explícitos para S3 y DynamoDB."
+            )
     region = (
         os.environ.get("AWS_REGION")
         or os.environ.get("AWS_DEFAULT_REGION")
@@ -126,7 +133,7 @@ def _create_adapters(s3_store, repository):
     if s3_store is None:
         s3_store = S3DocumentStore(
             region_name=region,
-            endpoint_url=os.environ.get("PAPERTRAIL_S3_ENDPOINT_URL") or None,
+            endpoint_url=s3_endpoint,
         )
     if repository is None:
         table_name = os.environ.get("PAPERTRAIL_TABLE_NAME")
@@ -135,6 +142,6 @@ def _create_adapters(s3_store, repository):
         repository = DynamoDBDocumentRepository(
             table_name,
             region_name=region,
-            endpoint_url=os.environ.get("PAPERTRAIL_DYNAMODB_ENDPOINT_URL") or None,
+            endpoint_url=dynamodb_endpoint,
         )
     return s3_store, repository

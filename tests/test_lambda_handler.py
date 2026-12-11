@@ -161,3 +161,13 @@ def test_lambda_handler_rejects_event_without_stable_identity(local_aws_services
             s3_store=store,
             repository=repository,
         )
+
+
+def test_local_only_mode_requires_both_service_endpoints(monkeypatch):
+    monkeypatch.setenv("PAPERTRAIL_REQUIRE_LOCAL_ENDPOINTS", "true")
+    monkeypatch.setenv("PAPERTRAIL_TABLE_NAME", "local-only-table")
+    monkeypatch.delenv("PAPERTRAIL_S3_ENDPOINT_URL", raising=False)
+    monkeypatch.delenv("PAPERTRAIL_DYNAMODB_ENDPOINT_URL", raising=False)
+
+    with pytest.raises(ValueError, match="endpoints explícitos"):
+        lambda_handler({"Records": [_s3_event("bucket", "incoming/file.txt", "v1")]}, None)

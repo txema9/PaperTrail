@@ -12,7 +12,7 @@ Después de [Contexto Cero](https://github.com/txema9/Contexto-Cero), donde trab
 - Marca como duplicado un archivo con el mismo contenido que otro ya procesado, aunque tenga un nombre distinto. El nuevo intento queda registrado y apunta al original.
 - Guarda en SQLite el resultado, los metadatos disponibles y la fecha UTC de cada intento, sin almacenar el contenido del archivo. Los rechazos incluyen un motivo, como una extensión no admitida, un tamaño excesivo o un archivo que no se pudo leer. La CLI permite consultar el historial por fechas.
 
-El proyecto sigue en desarrollo y la demo funciona en local. El código incluye adaptadores para S3 y DynamoDB, con pruebas que simulan sus APIs. La función Lambda y el flujo completo por eventos aún no están implementados.
+El proyecto sigue en desarrollo y las dos rutas se ejecutan localmente: la CLI con SQLite, y el handler de Lambda dentro de Docker conectado a S3 y DynamoDB simulados con Moto. No se despliegan recursos reales en AWS.
 
 ## Ejecutar las pruebas
 
@@ -37,7 +37,16 @@ La demo S3 → Lambda → DynamoDB se puede recorrer con Moto dentro del mismo p
 .\.venv\Scripts\python.exe -m papertrail.aws_demo
 ```
 
-La plantilla `template.yaml` describe la futura conexión S3 → Lambda → DynamoDB. `sam local invoke` ejecuta la Lambda dentro de Docker; no despliega recursos. Para esta plantilla, el evento `events/sam-smoke.json` comprueba el arranque del runtime y que se ignoren prefijos ajenos. El flujo de S3 y DynamoDB está probado por separado con Moto; no se debe invocar un evento de entrada con SAM sin configurar primero endpoints locales para ambos servicios.
+Para probar además la función dentro del runtime real de Lambda en Docker, conectada a un servidor Moto temporal, instala las dependencias opcionales y ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-aws-dev.txt
+.\.venv\Scripts\python.exe -m papertrail.sam_demo
+```
+
+Esta demo requiere Docker y AWS SAM CLI instalados. Arranca Moto en un puerto local temporal, prepara un bucket y una tabla ficticios, invoca SAM con endpoints explícitos y comprueba el historial resultante. La opción `PAPERTRAIL_REQUIRE_LOCAL_ENDPOINTS` hace que el handler falle antes de llamar a servicios si falta alguno de los endpoints simulados. Al finalizar, el servidor temporal se detiene. No utiliza una cuenta AWS ni despliega recursos.
+
+La plantilla `template.yaml` describe la futura configuración cloud y se valida con `sam validate --lint`. `events/sam-smoke.json` conserva una invocación corta que ignora prefijos ajenos; `papertrail.sam_demo` recorre el evento de entrada completo.
 
 ## Ejecutar la demo local
 
