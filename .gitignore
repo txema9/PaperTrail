@@ -11,6 +11,8 @@ venv/
 .aws-sam/
 .sam-local-*.yaml
 .coverage
+COMO_TRABAJAMOS.md
+STUDY_GUIDE_PRIVATE.md
 .env.local.json
 .env
 .env.*

@@ -5,6 +5,7 @@
 - Prioriza ejecución y pruebas locales sin cuenta AWS, credenciales ni recursos de pago.
 - Separa dominio, entrada y persistencia; evita dependencias que no resuelvan una necesidad documentada.
 - Añade comentarios como notas de aprendizaje solo cuando expliquen una decisión, API o limitación.
-- No alteres Git: no ejecutes `git add`, `git commit`, `git push`, ni operaciones de historial. Al cerrar una unidad, resume los cambios y ofrece comandos para que el propietario los ejecute.
+- El brief original reserva Git al propietario. Para este proyecto, el propietario delegó expresamente a Codex `git add`, `git commit` y `git push` para cada bloque que apruebe con «siguiente». Al completar y verificar ese bloque, usa la identidad `txema9 <jotaemepe23@gmail.com>`, sube el commit y espera la siguiente indicación. Nunca simules cronologías ni uses force-push o descartes cambios del propietario.
 - No afirmes que una funcionalidad funciona sin haberla ejecutado o probado cuando sea posible.
 - La guía de estudio se prepara al completar la implementación y se distingue lo practicado personalmente de lo incorporado con asistencia.
+- `STUDY_GUIDE_PRIVATE.md` es material personal y debe seguir ignorado por Git; no enlazarlo ni subirlo al repositorio público.

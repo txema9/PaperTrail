@@ -28,10 +28,10 @@ No se crean recursos cloud como parte de esta especificación. Un despliegue req
 
 ## Tecnologías candidatas
 
-- Python 3.12 como versión local inicial disponible; verificar compatibilidad con el runtime Lambda antes de cerrar plantilla de despliegue. AWS publica runtimes Lambda Python 3.14 y 3.15 actualmente; escoger runtime compatible al implementar la plantilla.
+- Python 3.12 es la versión local y el runtime probado con SAM. A fecha de 13 de diciembre de 2026, AWS mantiene `python3.12` como runtime administrado, con fecha de retirada publicada para el 31 de octubre de 2028. Comprobar la [tabla oficial de runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) antes de un futuro despliegue.
 - Biblioteca estándar (`hashlib`, `pathlib`, `sqlite3`, `logging`) para el núcleo y demo local.
-- pytest para pruebas del dominio, con versión fijada en dependencias de desarrollo cuando se inicialice el entorno.
-- AWS SAM y Docker solo para invocación local de Lambda si se incorpora esa fase. No están instalados en el entorno inspeccionado y SAM local requiere Docker.
+- pytest 9.2.0 para pruebas del dominio, fijado en `requirements-dev.txt`.
+- AWS SAM CLI y Docker para invocar la Lambda localmente. El runtime Docker y SAM CLI 1.175.0 están instalados en este entorno.
 - No se añade emulador de AWS en el primer hito. DynamoDB Local sigue disponible, pero la documentación de AWS recomienda actualmente evaluar ExtendDB para desarrollo local; se decidirá cuando exista un adaptador DynamoDB que probar.
 
 ## Requisitos funcionales
@@ -63,7 +63,7 @@ No se crean recursos cloud como parte de esta especificación. Un despliegue req
 - La demo muestra metadatos, categoría, duplicado, historial y un fallo manejado.
 - Las pruebas principales corren sin servicios externos.
 - La configuración y limitaciones están documentadas.
-- No se han creado recursos AWS ni se han usado credenciales.
+- No se han creado recursos AWS. La ejecución local validada usa Moto y credenciales ficticias en los endpoints simulados; no necesita una identidad AWS.
 
 ## Estado de implementación
 

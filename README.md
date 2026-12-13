@@ -12,7 +12,7 @@ Después de [Contexto Cero](https://github.com/txema9/Contexto-Cero), donde trab
 - Marca como duplicado un archivo con el mismo contenido que otro ya procesado, aunque tenga un nombre distinto. El nuevo intento queda registrado y apunta al original.
 - Guarda en SQLite el resultado, los metadatos disponibles y la fecha UTC de cada intento, sin almacenar el contenido del archivo. Los rechazos incluyen un motivo, como una extensión no admitida, un tamaño excesivo o un archivo que no se pudo leer. La CLI permite consultar el historial por fechas.
 
-El proyecto sigue en desarrollo y las dos rutas se ejecutan localmente: la CLI con SQLite, y el handler de Lambda dentro de Docker conectado a S3 y DynamoDB simulados con Moto. No se despliegan recursos reales en AWS.
+PaperTrail incluye dos recorridos locales: la CLI con SQLite y una función Lambda ejecutada por SAM dentro de Docker, conectada a S3 y DynamoDB simulados con Moto. La plantilla describe la futura infraestructura AWS; no se han desplegado recursos reales.
 
 ## Ejecutar las pruebas
 
@@ -37,7 +37,7 @@ La demo S3 → Lambda → DynamoDB se puede recorrer con Moto dentro del mismo p
 .\.venv\Scripts\python.exe -m papertrail.aws_demo
 ```
 
-Para probar además la función dentro del runtime real de Lambda en Docker, conectada a un servidor Moto temporal, instala las dependencias opcionales y ejecuta:
+Para probar además la función dentro del runtime de Lambda en un contenedor Docker, conectada a un servidor Moto temporal, instala las dependencias opcionales y ejecuta:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-aws-dev.txt
@@ -71,9 +71,9 @@ La base de datos guarda metadatos y mensajes de estado, nunca el contenido del d
 
 **Flujo local:** la CLI lee una carpeta, pasa los archivos al núcleo de validación y deduplicación y registra el resultado en SQLite. El comando `history` consulta esa misma base de datos.
 
-**Diseño orientado a eventos:** una subida a **S3** sería la entrada, **Lambda** recibiría la notificación y ejecutaría el procesamiento, y **DynamoDB** guardaría el resultado para consultarlo después. El adaptador de S3 ya comprueba el tamaño antes de descargar un objeto. El de DynamoDB ya guarda y consulta intentos y evita una segunda escritura con el mismo identificador de evento. La detección de archivos con el mismo contenido se hace por SHA-256 en el flujo local.
+**Flujo orientado a eventos:** una subida a **S3** bajo `incoming/` genera un evento que procesa **Lambda**; **DynamoDB** conserva metadatos e historial. El handler y los adaptadores ya están implementados. En la demo local, `sam_demo` crea los objetos y el evento en Moto, invoca SAM y comprueba los resultados simulados. `template.yaml` describe la conexión automática para un futuro despliegue, que no forma parte del proyecto actual.
 
-Los adaptadores usan Boto3 y sus pruebas emplean Moto, sin cuenta, credenciales reales ni recursos de AWS. Moto simula esas APIs, no un despliegue completo. El repositorio todavía no incluye la función Lambda ni un despliegue en AWS.
+Los adaptadores usan Boto3 y sus pruebas emplean Moto, sin cuenta ni recursos AWS. La demo SAM exige endpoints locales explícitos y falla antes de crear los adaptadores si falta alguno. Moto simula APIs, pero no equivale a AWS ni verifica los permisos IAM del despliegue.
 
 ## Documentación
 
@@ -83,6 +83,7 @@ Seguí un enfoque de desarrollo guiado por especificaciones (SDD): definí los r
 - [Especificación](SPEC.md)
 - [Decisiones técnicas](DECISIONS.md)
 - [Plan de desarrollo y opciones de emulación](DEVELOPMENT.md)
+- [Manual técnico](docs/TECHNICAL_MANUAL.md)
 - [Instrucciones para agentes](AGENTS.md)
 
 El proyecto se ha desarrollado con asistencia de IA.

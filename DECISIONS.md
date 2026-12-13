@@ -32,17 +32,17 @@
 
 ### D-005 — Autoría y control Git
 
-- Estado: regla del brief.
-- Decisión: la persona propietaria ejecuta las operaciones que modifican el repositorio (`git add`, `git commit`, `git push` y cambios de historial). No se cambiará la identidad Git ni se crearán commits en su nombre.
-- Consecuencia: al cerrar cada unidad entregaré estado, archivos y comandos recomendados para que el propietario decida cuándo registrar el cambio.
+- Estado: regla original del brief, sustituida para este proyecto por delegación expresa del propietario.
+- Decisión: Codex puede preparar, crear y subir commits al terminar cada bloque autorizado por el mensaje «siguiente», usando la identidad `txema9 <jotaemepe23@gmail.com>`. El propietario controla el ritmo y no se altera el historial publicado con force-push.
+- Consecuencia: cada commit representa trabajo real completado y verificado. Tras el push se informa el hash y se espera la siguiente indicación.
 
 ### D-006 — Herramientas de prueba y emulación sin cargos de AWS
 
-- Estado: aplicada para las pruebas Moto; SAM y LocalStack siguen opcionales.
+- Estado: aplicada para Moto y SAM local; LocalStack permanece opcional.
 - Decisión de trabajo: conservar la demo local con SQLite y añadir adaptadores Boto3 de S3/DynamoDB probados con Moto. AWS SAM CLI podrá invocar la función Lambda localmente. Evaluar LocalStack Hobby para un recorrido integrado si aporta valor; DynamoDB Local queda como alternativa.
 - Motivo: las pruebas no requieren una cuenta AWS ni recursos facturables. SAM ejecuta Lambda dentro de Docker pero no reemplaza todos los servicios. Moto simula APIs para pruebas y no equivale al servicio real. LocalStack incluye S3, Lambda y DynamoDB en Hobby, pero requiere registro y token, y su licencia gratuita se limita a uso personal, educativo y no comercial.
 - Compatibilidad/licencias comprobadas el 9 de diciembre de 2026: AWS SAM CLI usa Apache-2.0; Moto publicado en PyPI declara Apache-2.0 y Python >=3.10; Docker Desktop es gratuito para educación y uso personal; LocalStack Hobby es gratuito para uso educativo/no comercial y requiere cuenta. DynamoDB Local se ejecuta localmente sin cuenta AWS, con diferencias documentadas frente al servicio gestionado.
-- Límites: no se asume paridad completa con AWS. No instalar Docker/SAM ni crear una cuenta LocalStack hasta que el hito de integración lo necesite. No desplegar recursos AWS como parte de esta decisión.
+- Límites: no se asume paridad completa con AWS. Docker y SAM CLI se instalaron para la invocación local; no se ha creado una cuenta LocalStack ni desplegado recursos AWS.
 - Referencias actuales: [Moto en PyPI](https://pypi.org/project/moto/), [licencias de LocalStack](https://docs.localstack.cloud/aws/licensing/), [condiciones de LocalStack Hobby](https://www.localstack.cloud/legal/terms-of-service), [SAM local invoke](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-invoke.html), [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html), [límites de DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.UsageNotes.html) y [licencia de Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
 
 ### D-007 — Versión de pytest para desarrollo
@@ -92,3 +92,10 @@
 - Dependencia: `moto[server,s3,dynamodb]==5.2.7` instala el servidor y los servicios que se usan, aislado en `.venv`.
 - Límites: el simulador no reproduce totalmente AWS. El servidor escucha temporalmente en las interfaces del host para que Docker Desktop pueda alcanzarlo y se cierra al terminar la demo. No desplegar la plantilla como parte de esta fase.
 - Referencias: [Moto Server Mode](https://docs.getmoto.org/en/stable/docs/server_mode.html), [variables de entorno para `sam local invoke`](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-using-invoke.html).
+
+### D-013 — Manual técnico público y guía de estudio privada
+
+- Estado: aplicada.
+- Decisión: mantener el manual técnico en `docs/TECHNICAL_MANUAL.md`, enlazado desde el README. Crear `STUDY_GUIDE_PRIVATE.md` para preparar la explicación personal del proyecto y excluirlo mediante `.gitignore`.
+- Motivo: el repositorio público debe explicar y permitir ejecutar el sistema; las notas de estudio y entrevista son material de preparación del propietario.
+- Transparencia: la guía separa las tareas operativas confirmadas del propietario del código y las pruebas añadidas con asistencia de IA. No atribuye al propietario conocimientos que todavía no haya demostrado.

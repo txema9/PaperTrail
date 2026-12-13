@@ -11,11 +11,11 @@
 ## Hitos
 
 1. **Diseño base:** especificación, decisiones y plan creados. La ruta local se mantiene como primera entrega.
-2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. La suite base tiene 19 pruebas; al instalar `requirements-aws-dev.txt`, se ejecutan además 3 pruebas con Moto.
+2. **Núcleo de dominio:** implementados validación de extensión y tamaño, cálculo SHA-256 por bloques, categoría y metadatos UTC. La suite base tiene 19 pruebas; las pruebas opcionales de adaptadores y Lambda añaden 8 pruebas con Moto (27 en total).
 3. **Persistencia e historial local:** completado. SQLite registra intentos; el servicio local deduplica por SHA-256 y guarda rechazos; el historial admite filtro temporal y límite.
 4. **CLI y demo:** completado. `python -m papertrail process` recorre una carpeta no recursiva y muestra metadatos, hash, duplicados y rechazos; `history` permite consultar por fechas UTC. Los ejemplos reproducen las salidas principales sin AWS.
 5. **Adaptadores AWS, Lambda y Moto:** handler implementado para notificaciones `ObjectCreated` de S3; procesa la versión concreta del objeto cuando el evento proporciona `versionId`, conserva `event_id` basado en bucket/clave/versión (o secuenciador), evita reejecutar eventos ya guardados y delega hash/categoría en el dominio. La demo `papertrail.sam_demo` integra S3 → Lambda → DynamoDB simulados: SAM ejecuta la Lambda en Docker y se conecta a Moto Server por endpoints locales. La protección `PAPERTRAIL_REQUIRE_LOCAL_ENDPOINTS` impide que este modo continúe si falta cualquier endpoint. `sam validate --lint` y el recorrido end-to-end pasan; no se despliega nada.
-6. **Documentación final:** pendiente el manual técnico público y la revisión final del README. La guía de estudio se entregará como archivo local privado, fuera del repositorio público, según preferencia del propietario.
+6. **Documentación final:** manual técnico público, README actualizado y guía de estudio local privada completados. La guía distingue las tareas operativas realizadas por el propietario del código y las pruebas añadidas con asistencia.
 
 ## Evaluación de simulación AWS
 
