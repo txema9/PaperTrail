@@ -67,6 +67,12 @@ Opciones disponibles: `--database ruta.sqlite3` elige otra base; `--max-size-byt
 
 La base de datos guarda metadatos y mensajes de estado, nunca el contenido del documento. Los archivos SQLite locales están excluidos por `.gitignore`.
 
+### Salida de la demo local
+
+La imagen presenta la salida real de la CLI al procesar los ejemplos del repositorio. Se muestra solo la información funcional, sin la ventana del escritorio ni la ruta local de la base temporal.
+
+![PaperTrail: salida de la demo con documentos procesados, duplicado y rechazado](docs/screenshots/papertrail-cli-demo.png)
+
 ## Arquitectura: flujo local y diseño en AWS
 
 **Flujo local:** la CLI lee una carpeta, pasa los archivos al núcleo de validación y deduplicación y registra el resultado en SQLite. El comando `history` consulta esa misma base de datos.
